@@ -3,99 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เกมทายตัวเลข + จับเวลา</title>
+    <title>เกมทายตัวเลขสุดระทึก!</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f4f9;
+            /* พื้นหลังสีมืดไล่เฉดไซไฟ ให้ความรู้สึกตื่นเต้น */
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
             margin: 0;
+            transition: background 0.5s ease; /* เอฟเฟกต์เปลี่ยนสีพื้นหลังแบบนุ่มนวล */
         }
         .game-container {
-            background-color: white;
+            /* กล่องเกมสีนีออนเข้ม */
+            background-color: rgba(30, 41, 59, 0.9);
             padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 0 25px rgba(244, 63, 94, 0.2);
+            border: 2px solid #f43f5e; /* ขอบสีแดงนีออนเพิ่มความกดดัน */
             text-align: center;
             max-width: 400px;
             width: 100%;
         }
+        h1 {
+            color: #f43f5e;
+            text-shadow: 0 0 10px rgba(244, 63, 94, 0.6);
+            margin-top: 0;
+        }
         input {
-            padding: 10px;
-            font-size: 16px;
-            width: 80px;
+            padding: 12px;
+            font-size: 18px;
+            width: 90px;
             text-align: center;
-            border: 2px solid #ddd;
-            border-radius: 5px;
+            background-color: #0f172a;
+            color: #fff;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            border-color: #f43f5e;
+            box-shadow: 0 0 10px rgba(244, 63, 94, 0.4);
         }
         button {
-            padding: 10px 20px;
-            font-size: 16px;
+            padding: 12px 24px;
+            font-size: 18px;
+            font-weight: bold;
             color: white;
-            background-color: #007bff;
+            background: linear-gradient(90deg, #f43f5e 0%, #e11d48 100%);
             border: none;
-            border-radius: 5px;
+            border-radius: 8px;
             cursor: pointer;
-            transition: background-color 0.3s;
+            box-shadow: 0 4px 15px rgba(244, 63, 94, 0.4);
+            transition: transform 0.1s, box-shadow 0.3s;
         }
         button:hover {
-            background-color: #0056b3;
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(244, 63, 94, 0.6);
+        }
+        button:active {
+            transform: scale(0.95);
         }
         p {
             font-size: 18px;
-            color: #333;
+            color: #cbd5e1;
         }
         .timer {
-            font-size: 16px;
-            color: #666;
-            margin-bottom: 15px;
+            font-size: 20px;
+            color: #fbbf24; /* สีเหลืองทองเด่นชัด */
+            margin-bottom: 20px;
             font-weight: bold;
+            text-shadow: 0 0 8px rgba(253, 230, 138, 0.5);
         }
         .result {
             font-weight: bold;
+            font-size: 20px;
+            margin-top: 20px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+        /* ปุ่มเริ่มใหม่สีเขียวนีออนสำหรับผู้ชนะ */
+        #restartBtn {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
             margin-top: 20px;
         }
     </style>
 </head>
 <body>
 
-<div class="game-container">
-    <h1>เกมทายตัวเลข 🎮</h1>
-    <p>ทายตัวเลขระหว่าง 1 ถึง 100</p>
+<div class="game-container" id="gameBox">
+    <h1>ภารกิจถอดรหัส ⚡</h1>
+    <p>จงทายตัวเลขลับระหว่าง 1 ถึง 100 ก่อนสายเกินไป!</p>
     
-    <!-- ส่วนแสดงเวลาที่เพิ่มเข้ามา -->
-    <div class="timer">เวลาที่ใช้: <span id="timeCount">0</span> วินาที</div>
+    <div class="timer">⏱️ เวลาที่ผ่านไป: <span id="timeCount">0</span> วินาที</div>
 
-    <input type="number" id="guessInput" min="1" max="100">
-    <button onclick="checkGuess()">ทาย</button>
+    <input type="number" id="guessInput" min="1" max="100" placeholder="??">
+    <button onclick="checkGuess()">ส่งรหัส</button>
+    
     <p class="result" id="resultMessage"></p>
-    <button id="restartBtn" style="display:none; margin-top: 15px;" onclick="restartGame()">เริ่มเกมใหม่</button>
+    <button id="restartBtn" style="display:none;" onclick="restartGame()">เริ่มภารกิจใหม่ 🔄</button>
 </div>
 
 <script>
     let randomNumber = Math.floor(Math.random() * 100) + 1;
     let attempts = 0;
     
-    // ตัวแปรสำหรับระบบจับเวลา
     let seconds = 0;
     let timerInterval = null;
     let isGameRunning = false;
 
-    // ฟังก์ชันเริ่มจับเวลา
     function startTimer() {
         if (!isGameRunning) {
             isGameRunning = true;
             timerInterval = setInterval(() => {
                 seconds++;
                 document.getElementById('timeCount').textContent = seconds;
-            }, 1000); // ทำงานทุกๆ 1000 มิลลิวินาที (1 วินาที)
+                
+                // เอฟเฟกต์กระตุ้นความตื่นเต้น: ถ้าใช้เวลาเกิน 20 วินาที พื้นหลังภายนอกจะเริ่มเปลี่ยนเป็นสีแดงเข้มกะพริบ
+                if (seconds >= 20) {
+                    if (seconds % 2 === 0) {
+                        document.body.style.background = "#450a0a"; // แดงเข้มเลือดนก
+                    } else {
+                        document.body.style.background = "#1e1b4b"; // กลับมาสีน้ำเงินเข้ม
+                    }
+                }
+            }, 1000);
         }
     }
 
-    // ฟังก์ชันหยุดจับเวลา
     function stopTimer() {
         clearInterval(timerInterval);
         isGameRunning = false;
@@ -105,29 +143,33 @@
         const userGuess = Number(document.getElementById('guessInput').value);
         const resultMessage = document.getElementById('resultMessage');
         const restartBtn = document.getElementById('restartBtn');
+        const gameBox = document.getElementById('gameBox');
 
         if (!userGuess || userGuess < 1 || userGuess > 100) {
-            resultMessage.textContent = "โปรดกรอกตัวเลขระหว่าง 1 ถึง 100!";
-            resultMessage.style.color = "red";
+            resultMessage.textContent = "❌ กรอกตัวเลข 1 ถึง 100 เท่านั้น!";
+            resultMessage.style.color = "#ef4444";
             return;
         }
 
-        // เริ่มจับเวลาทันทีที่ผู้เล่นกดทายครั้งแรก
         startTimer();
-
         attempts++;
 
         if (userGuess === randomNumber) {
-            stopTimer(); // หยุดเวลาเมื่อทายถูก
-            resultMessage.textContent = `ยินดีด้วย! คุณทายถูกต้องในครั้งที่ ${attempts} (ใช้เวลาไป ${seconds} วินาที)`;
-            resultMessage.style.color = "green";
+            stopTimer();
+            // เมื่อชนะ: เปลี่ยนพื้นหลังหน้าเว็บเป็นสีเขียวแห่งชัยชนะ
+            document.body.style.background = "linear-gradient(135deg, #064e3b 0%, #022c22 100%)";
+            gameBox.style.borderColor = "#10b981";
+            gameBox.style.shadow = "0 0 25px rgba(16, 185, 129, 0.5)";
+            
+            resultMessage.textContent = `🎉 ถอดรหัสสำเร็จ! ทายถูกในครั้งที่ ${attempts} (ใช้เวลา ${seconds} วินาที)`;
+            resultMessage.style.color = "#34d399"; // เขียวนีออน
             restartBtn.style.display = "inline-block";
         } else if (userGuess < randomNumber) {
-            resultMessage.textContent = "น้อยเกินไป ลองใหม่อีกครั้ง!";
-            resultMessage.style.color = "orange";
+            resultMessage.textContent = "⚠️ น้อยเกินไป! ตัวเลขจริงสูงกว่านี้";
+            resultMessage.style.color = "#fb923c"; // ส้มสว่าง
         } else if (userGuess > randomNumber) {
-            resultMessage.textContent = "มากเกินไป ลองใหม่อีกครั้ง!";
-            resultMessage.style.color = "blue";
+            resultMessage.textContent = "⚠️ มากเกินไป! ตัวเลขจริงต่ำกว่านี้";
+            resultMessage.style.color = "#38bdf8"; // ฟ้าสว่าง
         }
     }
 
@@ -136,6 +178,12 @@
         randomNumber = Math.floor(Math.random() * 100) + 1;
         attempts = 0;
         seconds = 0;
+        
+        // รีเซ็ตธีมกลับเป็นค่าเริ่มต้น
+        document.body.style.background = "linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)";
+        const gameBox = document.getElementById('gameBox');
+        gameBox.style.borderColor = "#f43f5e";
+        
         document.getElementById('timeCount').textContent = '0';
         document.getElementById('guessInput').value = '';
         document.getElementById('resultMessage').textContent = '';

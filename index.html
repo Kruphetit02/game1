@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เกมทายตัวเลข</title>
+    <title>เกมทายตัวเลข + จับเวลา</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -48,6 +48,12 @@
             font-size: 18px;
             color: #333;
         }
+        .timer {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
         .result {
             font-weight: bold;
             margin-top: 20px;
@@ -59,6 +65,10 @@
 <div class="game-container">
     <h1>เกมทายตัวเลข 🎮</h1>
     <p>ทายตัวเลขระหว่าง 1 ถึง 100</p>
+    
+    <!-- ส่วนแสดงเวลาที่เพิ่มเข้ามา -->
+    <div class="timer">เวลาที่ใช้: <span id="timeCount">0</span> วินาที</div>
+
     <input type="number" id="guessInput" min="1" max="100">
     <button onclick="checkGuess()">ทาย</button>
     <p class="result" id="resultMessage"></p>
@@ -68,6 +78,28 @@
 <script>
     let randomNumber = Math.floor(Math.random() * 100) + 1;
     let attempts = 0;
+    
+    // ตัวแปรสำหรับระบบจับเวลา
+    let seconds = 0;
+    let timerInterval = null;
+    let isGameRunning = false;
+
+    // ฟังก์ชันเริ่มจับเวลา
+    function startTimer() {
+        if (!isGameRunning) {
+            isGameRunning = true;
+            timerInterval = setInterval(() => {
+                seconds++;
+                document.getElementById('timeCount').textContent = seconds;
+            }, 1000); // ทำงานทุกๆ 1000 มิลลิวินาที (1 วินาที)
+        }
+    }
+
+    // ฟังก์ชันหยุดจับเวลา
+    function stopTimer() {
+        clearInterval(timerInterval);
+        isGameRunning = false;
+    }
 
     function checkGuess() {
         const userGuess = Number(document.getElementById('guessInput').value);
@@ -80,10 +112,14 @@
             return;
         }
 
+        // เริ่มจับเวลาทันทีที่ผู้เล่นกดทายครั้งแรก
+        startTimer();
+
         attempts++;
 
         if (userGuess === randomNumber) {
-            resultMessage.textContent = `ยินดีด้วย! คุณทายถูกต้องในครั้งที่ ${attempts}`;
+            stopTimer(); // หยุดเวลาเมื่อทายถูก
+            resultMessage.textContent = `ยินดีด้วย! คุณทายถูกต้องในครั้งที่ ${attempts} (ใช้เวลาไป ${seconds} วินาที)`;
             resultMessage.style.color = "green";
             restartBtn.style.display = "inline-block";
         } else if (userGuess < randomNumber) {
@@ -96,8 +132,11 @@
     }
 
     function restartGame() {
+        stopTimer();
         randomNumber = Math.floor(Math.random() * 100) + 1;
         attempts = 0;
+        seconds = 0;
+        document.getElementById('timeCount').textContent = '0';
         document.getElementById('guessInput').value = '';
         document.getElementById('resultMessage').textContent = '';
         document.getElementById('restartBtn').style.display = 'none';

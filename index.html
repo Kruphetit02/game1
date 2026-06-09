@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมทายตัวเลข</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .game-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        input {
+            padding: 10px;
+            font-size: 16px;
+            width: 80px;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            color: white;
+            background-color: #007bff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        p {
+            font-size: 18px;
+            color: #333;
+        }
+        .result {
+            font-weight: bold;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>เกมทายตัวเลข 🎮</h1>
+    <p>ทายตัวเลขระหว่าง 1 ถึง 100</p>
+    <input type="number" id="guessInput" min="1" max="100">
+    <button onclick="checkGuess()">ทาย</button>
+    <p class="result" id="resultMessage"></p>
+    <button id="restartBtn" style="display:none; margin-top: 15px;" onclick="restartGame()">เริ่มเกมใหม่</button>
+</div>
+
+<script>
+    let randomNumber = Math.floor(Math.random() * 100) + 1;
+    let attempts = 0;
+
+    function checkGuess() {
+        const userGuess = Number(document.getElementById('guessInput').value);
+        const resultMessage = document.getElementById('resultMessage');
+        const restartBtn = document.getElementById('restartBtn');
+
+        if (!userGuess || userGuess < 1 || userGuess > 100) {
+            resultMessage.textContent = "โปรดกรอกตัวเลขระหว่าง 1 ถึง 100!";
+            resultMessage.style.color = "red";
+            return;
+        }
+
+        attempts++;
+
+        if (userGuess === randomNumber) {
+            resultMessage.textContent = `ยินดีด้วย! คุณทายถูกต้องในครั้งที่ ${attempts}`;
+            resultMessage.style.color = "green";
+            restartBtn.style.display = "inline-block";
+        } else if (userGuess < randomNumber) {
+            resultMessage.textContent = "น้อยเกินไป ลองใหม่อีกครั้ง!";
+            resultMessage.style.color = "orange";
+        } else if (userGuess > randomNumber) {
+            resultMessage.textContent = "มากเกินไป ลองใหม่อีกครั้ง!";
+            resultMessage.style.color = "blue";
+        }
+    }
+
+    function restartGame() {
+        randomNumber = Math.floor(Math.random() * 100) + 1;
+        attempts = 0;
+        document.getElementById('guessInput').value = '';
+        document.getElementById('resultMessage').textContent = '';
+        document.getElementById('restartBtn').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
